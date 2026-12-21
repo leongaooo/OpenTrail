@@ -153,7 +153,7 @@ function validateQuests(rootDir, errors) {
   return files.length;
 }
 
-function validateSimpleCollection(rootDir, subdir, idField, requiredFields, errors) {
+function validateSimpleCollection(rootDir, subdir, idField, requiredFields, errors, fieldPatterns = {}) {
   const dir = path.join(rootDir, "content", subdir);
   const files = listFilesRecursive(dir, ".json");
   const seen = new Set();
@@ -167,6 +167,14 @@ function validateSimpleCollection(rootDir, subdir, idField, requiredFields, erro
     for (const field of requiredFields) {
       if (typeof data[field] !== "string" || data[field].trim().length === 0) {
         errors.push(`${relPath}: missing required string field "${field}"`);
+      }
+    }
+
+    for (const [field, pattern] of Object.entries(fieldPatterns)) {
+      const value = data[field];
+      if (value === undefined) continue;
+      if (typeof value !== "string" || !pattern.test(value)) {
+        errors.push(`${relPath}: field "${field}" must match ${pattern}`);
       }
     }
 
@@ -212,7 +220,8 @@ export function validateAllContent(rootDir) {
       "contributors",
       "handle",
       ["handle", "displayName", "joinedDate"],
-      errors
+      errors,
+      { joinedDate: /^\d{4}-\d{2}-\d{2}$/ }
     )
   };
 
