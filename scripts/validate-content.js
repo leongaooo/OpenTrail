@@ -65,13 +65,24 @@ function listFilesRecursive(dir, ext) {
   return results.sort();
 }
 
-function readJsonSafe(filePath, errors) {
+const INVALID_CONTENT = Symbol("invalid-content");
+
+function readJsonSafe(filePath, relPath, errors) {
+  let parsed;
   try {
-    return JSON.parse(fs.readFileSync(filePath, "utf8"));
+    parsed = JSON.parse(fs.readFileSync(filePath, "utf8"));
   } catch (err) {
-    errors.push(`${filePath}: invalid JSON (${err.message})`);
-    return null;
+    errors.push(`${relPath}: invalid JSON (${err.message})`);
+    return INVALID_CONTENT;
   }
+
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+    const rootType = parsed === null ? "null" : Array.isArray(parsed) ? "array" : typeof parsed;
+    errors.push(`${relPath}: root value must be a JSON object, got ${rootType}`);
+    return INVALID_CONTENT;
+  }
+
+  return parsed;
 }
 
 function validateQuests(rootDir, errors) {
@@ -81,8 +92,8 @@ function validateQuests(rootDir, errors) {
 
   for (const filePath of files) {
     const relPath = path.relative(rootDir, filePath);
-    const data = readJsonSafe(filePath, errors);
-    if (!data) continue;
+    const data = readJsonSafe(filePath, relPath, errors);
+    if (data === INVALID_CONTENT) continue;
 
     const baseName = path.basename(filePath, ".json");
     const folderTrack = path.basename(path.dirname(filePath));
@@ -160,8 +171,8 @@ function validateSimpleCollection(rootDir, subdir, idField, requiredFields, erro
 
   for (const filePath of files) {
     const relPath = path.relative(rootDir, filePath);
-    const data = readJsonSafe(filePath, errors);
-    if (!data) continue;
+    const data = readJsonSafe(filePath, relPath, errors);
+    if (data === INVALID_CONTENT) continue;
 
     const baseName = path.basename(filePath, ".json");
     for (const field of requiredFields) {
