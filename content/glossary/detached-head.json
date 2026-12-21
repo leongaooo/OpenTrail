@@ -1,0 +1,10 @@
+{
+  "slug": "detached-head",
+  "term": "Detached HEAD",
+  "definition": "A detached HEAD is a checkout sitting directly on a commit instead of on a branch, so new commits have no branch to move along and nothing points at them once you leave. It is useful for reading or building an old version, but any work made there is lost after switching away unless you create a branch first.",
+  "example": "git switch --detach a1b2c3d && git switch -c inspect-old-build",
+  "related": [
+    "commit"
+  ],
+  "author": "leongaooo"
+}
