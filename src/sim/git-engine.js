@@ -878,6 +878,19 @@ function handleGitCommit(state, args) {
 }
 
 /**
+ * Reads a `-n` / `--max-count` value the way git's `strtol` does: leading
+ * digits win, anything else counts as zero. So `git log -n abc` prints nothing
+ * and `git log -n 5abc` behaves like `-n 5`, matching real git output.
+ * @param {string} raw
+ * @returns {number}
+ */
+function parseGitCount(raw) {
+  const match = /^\s*([+-]?\d+)/.exec(raw);
+  const value = match ? Number.parseInt(match[1], 10) : 0;
+  return value > 0 ? value : 0;
+}
+
+/**
  * Handler for `git log`.
  * @param {ReturnType<typeof createRepoState>} state
  * @param {string[]} args
@@ -899,22 +912,14 @@ function handleGitLog(state, args) {
     } else if (arg === "--no-decorate") {
       decorate = false;
     } else if (arg === "-n" || arg === "--max-count") {
-      const rawCount = args[i + 1] ?? "";
-      if (!/^\d+$/.test(rawCount)) {
-        return failResult(
-          state,
-          `fatal: invalid count '${rawCount}'`,
-          "Pass a non-negative integer after '-n'."
-        );
+      const rawCount = args[i + 1];
+      if (rawCount === undefined) {
+        return failResult(state, "fatal: '-n' expects a numerical value", "Pass a count after '-n'.");
       }
-      maxCount = Number(rawCount);
+      maxCount = parseGitCount(rawCount);
       i += 1;
     } else if (arg.startsWith("--max-count=")) {
-      const rawCount = arg.slice("--max-count=".length);
-      if (!/^\d+$/.test(rawCount)) {
-        return failResult(state, `fatal: invalid count '${arg}'`, "Pass a non-negative integer.");
-      }
-      maxCount = Number(rawCount);
+      maxCount = parseGitCount(arg.slice("--max-count=".length));
     } else if (/^-\d+$/.test(arg)) {
       maxCount = Number.parseInt(arg.slice(1), 10);
     } else {
