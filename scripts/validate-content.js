@@ -107,6 +107,8 @@ function validateQuests(rootDir, errors) {
 
     if (typeof data.title !== "string" || data.title.trim().length < 5) {
       errors.push(`${relPath}: title must be at least 5 characters`);
+    } else if (Array.from(data.title).length > 100) {
+      errors.push(`${relPath}: title must be at most 100 characters`);
     }
 
     if (!VALID_DIFFICULTIES.has(data.difficulty)) {
