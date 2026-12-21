@@ -1,0 +1,10 @@
+{
+  "slug": "cherry-pick",
+  "term": "Cherry-pick",
+  "definition": "Cherry-picking copies one chosen commit from a series onto the branch you are on, without bringing the commits around it. Git replays that change as a new commit, so its ID differs from the original even when the content is identical. It is the way to carry a single fix across branches.",
+  "example": "git switch release && git cherry-pick 9d1e0b7",
+  "related": [
+    "commit"
+  ],
+  "author": "leongaooo"
+}
