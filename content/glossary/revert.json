@@ -1,0 +1,10 @@
+{
+  "slug": "revert",
+  "term": "Revert",
+  "definition": "Reverting undoes a published change by making a new commit that applies the opposite of it, so the original commit stays in the history exactly as it was. Teams prefer this over rewriting history because everyone who already pulled the branch keeps a working copy. The undo is visible to readers as its own commit with its own message.",
+  "example": "git revert 4f2c9a1",
+  "related": [
+    "commit"
+  ],
+  "author": "leongaooo"
+}
