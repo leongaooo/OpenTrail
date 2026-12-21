@@ -153,7 +153,7 @@ function validateQuests(rootDir, errors) {
   return files.length;
 }
 
-function validateSimpleCollection(rootDir, subdir, idField, requiredFields, errors) {
+function validateSimpleCollection(rootDir, subdir, idField, requiredFields, errors, objectFields = []) {
   const dir = path.join(rootDir, "content", subdir);
   const files = listFilesRecursive(dir, ".json");
   const seen = new Set();
@@ -167,6 +167,17 @@ function validateSimpleCollection(rootDir, subdir, idField, requiredFields, erro
     for (const field of requiredFields) {
       if (typeof data[field] !== "string" || data[field].trim().length === 0) {
         errors.push(`${relPath}: missing required string field "${field}"`);
+      }
+    }
+
+    for (const field of objectFields) {
+      const value = data[field];
+      if (value === undefined) {
+        errors.push(`${relPath}: ${field} is required`);
+      } else if (value === null || typeof value !== "object" || Array.isArray(value)) {
+        errors.push(`${relPath}: ${field} must be a JSON object`);
+      } else if (typeof value.type !== "string" || value.type.trim().length === 0) {
+        errors.push(`${relPath}: ${field}.type must be a string`);
       }
     }
 
@@ -205,7 +216,14 @@ export function validateAllContent(rootDir) {
   const errors = [];
   const counts = {
     quests: validateQuests(rootDir, errors),
-    badges: validateSimpleCollection(rootDir, "badges", "id", ["id", "name", "description", "category"], errors),
+    badges: validateSimpleCollection(
+      rootDir,
+      "badges",
+      "id",
+      ["id", "name", "description", "category"],
+      errors,
+      ["criteria"]
+    ),
     glossary: validateSimpleCollection(rootDir, "glossary", "slug", ["slug", "term", "definition", "author"], errors),
     contributors: validateSimpleCollection(
       rootDir,
