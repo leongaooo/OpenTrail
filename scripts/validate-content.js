@@ -117,6 +117,13 @@ function validateQuests(rootDir, errors) {
       errors.push(`${relPath}: points must be an integer between 5 and 50`);
     }
 
+    if (data.estimatedMinutes !== undefined) {
+      const minutes = data.estimatedMinutes;
+      if (!Number.isInteger(minutes) || minutes < 1 || minutes > 60) {
+        errors.push(`${relPath}: estimatedMinutes must be an integer between 1 and 60`);
+      }
+    }
+
     if (!Array.isArray(data.steps) || data.steps.length === 0) {
       errors.push(`${relPath}: steps must be a non-empty array`);
     } else {
