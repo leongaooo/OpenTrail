@@ -1,0 +1,11 @@
+{
+  "slug": "draft-pull-request",
+  "term": "Draft Pull Request",
+  "definition": "A pull request opened in a not-ready state, so it can be reviewed and discussed but cannot be merged until someone marks it ready for review. Use one to show work in progress or to start CI early without asking for a final review.",
+  "example": "gh pr create --draft --title \"docs: clarify clone vs fork\"",
+  "related": [
+    "pull-request",
+    "commit"
+  ],
+  "author": "leongaooo"
+}
