@@ -1,0 +1,11 @@
+{
+  "slug": "base-branch",
+  "term": "Base Branch",
+  "definition": "The branch that a pull request wants to merge into, usually the repository's default branch. Its commits are already included, so a pull request only shows what the head branch adds on top of it.",
+  "example": "git switch -c fix/typo origin/main",
+  "related": [
+    "pull-request",
+    "upstream"
+  ],
+  "author": "leongaooo"
+}
