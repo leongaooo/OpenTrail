@@ -1,0 +1,11 @@
+{
+  "slug": "head-branch",
+  "term": "Head Branch",
+  "definition": "The branch that a pull request proposes to merge from, holding the new commits. It can live in the same repository or in a fork, which is why a pull request always names both a head and a base branch.",
+  "example": "gh pr create --head leongaooo:docs/glossary --base main",
+  "related": [
+    "pull-request",
+    "fork"
+  ],
+  "author": "leongaooo"
+}
